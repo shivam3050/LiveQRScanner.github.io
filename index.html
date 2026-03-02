@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary SEO -->
+    <title>Free Online QR Code Scanner | Live Camera QR Reader (No App Required)</title>
+    <meta name="description" content="Scan QR codes instantly using your camera. Free online QR code scanner that works on mobile, laptop and desktop. No app required. Fast, secure and real-time QR reader.">
+    <meta name="keywords" content="QR scanner, QR code scanner online, free QR reader, scan QR code with camera, laptop QR scanner, mobile QR scanner, no app QR scanner">
+    <meta name="author" content="Shivam">
+
+    <!-- Open Graph (for sharing) -->
+    <meta property="og:title" content="Free Online QR Code Scanner">
+    <meta property="og:description" content="Instantly scan QR codes using your device camera. Works on mobile and desktop.">
+    <meta property="og:type" content="website">
+
+    <!-- Robots -->
+    <meta name="robots" content="index, follow">
+    <title>QR Scanner • Live Camera</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body { margin:0; padding:0; font-family:'Inter',system-ui,sans-serif; background:#0f0f0f; color:#fff; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+        .page-wrapper { width:100%; max-width:1100px; padding:24px 20px; box-sizing:border-box; }
+        h1 { text-align:center; margin:10px 0 5px; font-weight:600; font-size:2.2rem; background:linear-gradient(90deg,#00ff9d,#00b8ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        p.subtitle { text-align:center; color:#aaa; margin-bottom:28px; font-size:1.1rem; }
+        .split-layout { display:flex; gap:24px; align-items:flex-start; width:100%; }
+        .left-panel, .right-panel { flex:1 1 0; min-width:0; }
+        #reader { border-radius:16px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,.6); background:#111; width:100% !important; }
+        .result-placeholder { width:100%; min-height:320px; border-radius:16px; border:2px dashed #2a2a2a; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#444; font-size:1rem; gap:12px; box-sizing:border-box; padding:24px; text-align:center; }
+        .result-placeholder span { font-size:2.5rem; }
+        #result { background:#1a1a1a; border-radius:16px; padding:28px; width:100%; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,.5); display:none; border:3px solid #00ff9d; animation:popIn .4s ease; }
+        @keyframes popIn { 0%{transform:scale(.8);opacity:0} 100%{transform:scale(1);opacity:1} }
+        #decoded-text { font-size:1.2rem; word-break:break-all; margin:15px 0; line-height:1.5; color:#fff; }
+        button { padding:12px 20px; margin:8px 8px 0 0; border:none; border-radius:12px; font-size:.95rem; font-weight:600; cursor:pointer; transition:all .2s; }
+        .btn-primary { background:#00ff9d; color:#000; }
+        .btn-secondary { background:#333; color:#fff; }
+        .btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,255,157,.3); }
+        .info { text-align:center; font-size:.9rem; color:#555; margin-top:24px; }
+        .success-icon { font-size:2.8rem; margin-bottom:8px; }
+        @media(max-width:600px){ .split-layout{flex-direction:column} }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <h1>QR Scanner</h1>
+        <p class="subtitle">Live camera • Real-time scanning</p>
+        <div class="split-layout">
+            <div class="left-panel">
+                <div id="reader"></div>
+            </div>
+            <div class="right-panel">
+                <div class="result-placeholder" id="placeholder">
+                    <span>📷</span>
+                    <p>Scan a QR code — the result will appear here</p>
+                </div>
+                <div id="result">
+                    
+                    <h2 style="margin:0 0 10px 0;color:#00ff9d;">QR Code Detected!</h2>
+                    <p id="decoded-text"></p>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button onclick="copyResult()" class="btn btn-primary">📋 Copy</button>
+                        <button onclick="openIfURL()" class="btn btn-primary">🌐 Open Link</button>
+                        <button onclick="clearResult()" class="btn btn-secondary">🔄 Scan New</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="info"><strong>Creator:</strong> Shivam Kumar</div>
+    </div>
+    <script>
+        let scanner=null, lastDecodedText="";
+        
+        function startScanner(){
+            scanner=new Html5QrcodeScanner("reader",{
+                fps:8,qrbox:{width:320,height:320},
+                showTorchButtonIfSupported:true,
+                showZoomSliderIfSupported:true,
+                defaultCameraType:"environment",
+                rememberLastUsedCamera: true,
+                supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA]
+            },false);
+            scanner.render(onScanSuccess,()=>{});
+        }
+        function onScanSuccess(decodedText){
+            if(decodedText===lastDecodedText)return;
+            lastDecodedText=decodedText;
+            document.getElementById("placeholder").style.display="none";
+            document.getElementById("decoded-text").textContent=decodedText;
+            document.getElementById("result").style.display="block";
+            if(navigator.vibrate)navigator.vibrate(200);
+        }
+        function copyResult(){
+            const text=document.getElementById("decoded-text").textContent;
+            if(!text)return;
+            navigator.clipboard.writeText(text).then(()=>{
+                const btn=event.target; btn.textContent="✅ Copied!";
+                setTimeout(()=>{btn.textContent="📋 Copy";},1500);
+            });
+        }
+        function openIfURL(){
+            const text=document.getElementById("decoded-text").textContent.trim();
+            if(!text)return;
+            if(text.startsWith("http://")||text.startsWith("https://")||text.startsWith("www.")){
+                window.open(text.startsWith("www.")?"https://"+text:text,"_blank");
+            }else{alert("Not a valid web link");}
+        }
+        function clearResult(){
+            document.getElementById("result").style.display="none";
+            document.getElementById("placeholder").style.display="flex";
+            lastDecodedText="";
+        }
+        window.onload=startScanner;
+        window.onbeforeunload=()=>{if(scanner)scanner.clear().catch(()=>{});};
+    </script>
+</body>
+</html>
